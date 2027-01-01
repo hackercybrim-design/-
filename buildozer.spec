@@ -14,11 +14,11 @@ fullscreen = 0
 # for one selected contact, and the user must press Send manually.
 android.api = 36
 android.minapi = 24
-android.ndk = 28c
+android.ndk = 29
 android.archs = arm64-v8a
 android.accept_sdk_license = True
 
-p4a.branch = master
+p4a.branch = develop
 
 [buildozer]
 log_level = 2
