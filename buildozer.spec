@@ -13,6 +13,7 @@ fullscreen = 0
 # The app does not request SEND_SMS. It opens the device SMS composer
 # for one selected contact, and the user must press Send manually.
 android.api = 36
+android.sdk_path = /usr/local/lib/android/sdk
 android.minapi = 24
 android.ndk = 29
 android.archs = arm64-v8a
