@@ -1,0 +1,48 @@
+name: Build Marz SMS APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake autopoint gettext libtool libltdl-dev pkg-config zlib1g-dev libncurses-dev libtinfo-dev cmake libffi-dev libssl-dev
+      - name: Install Buildozer
+        run: pip install buildozer cython setuptools
+      - name: Build APK
+        shell: bash
+        run: |
+          buildozer -v android debug > first.log 2>&1 || true
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;37.0.0" || true
+          buildozer -v android debug 2>&1 | tee build.log
+      - name: Show error summary
+        if: failure()
+        run: |
+          MSG=$(grep -iE "error|failed|not found" build.log | tail -n 15 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Build error::$MSG"
+      - name: Upload log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: "*.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Marz-SMS-APK
+          path: bin/*.apk
+          if-no-files-found: error
