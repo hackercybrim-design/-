@@ -65,7 +65,7 @@ jobs:
           python -m pip install git+https://github.com/kivy/buildozer
           python -m pip install legacy-cgi setuptools "cython==0.29.34"
 
-      - name: Prepare python-for-android and avoid ThorVG PNG link failure
+      - name: Prepare python-for-android and disable optional ThorVG image loaders
         shell: bash
         run: |
           set -euo pipefail
@@ -76,11 +76,11 @@ jobs:
           recipe = Path(".p4a/pythonforandroid/recipes/libthorvg/__init__.py")
           source = recipe.read_text(encoding="utf-8")
           old = '"-Dloaders=svg,png,jpg,ttf,webp",'
-          new = '"-Dloaders=svg,jpg,ttf,webp",'
+          new = '"-Dloaders=svg,ttf",'
           if source.count(old) != 1:
               raise SystemExit("Expected ThorVG loader setting was not found exactly once.")
           recipe.write_text(source.replace(old, new), encoding="utf-8")
-          print("ThorVG PNG loader disabled; Kivy's SDL2 image provider remains available for PNG files.")
+          print("ThorVG optional PNG/JPEG/WebP loaders disabled to avoid native linker dependency failures; Kivy SDL2 image provider handles regular app images.")
           PY
 
       - name: Build APK
