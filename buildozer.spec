@@ -15,12 +15,13 @@ fullscreen = 0
 android.api = 36
 android.sdk_path = /usr/local/lib/android/sdk
 android.minapi = 24
-android.ndk = 29
+android.ndk = 28c
 android.archs = arm64-v8a
 android.accept_sdk_license = True
 android.skip_update = True
 
 p4a.branch = develop
+p4a.source_dir = .p4a
 
 [buildozer]
 log_level = 2
