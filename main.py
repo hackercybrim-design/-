@@ -19,7 +19,7 @@ from kivy.uix.textinput import TextInput
 
 from contacts_reader import read_contacts
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 APP_VERSION = __version__
 BATCH_SIZE = 50
 FILE_PICK_REQUEST = 7104
@@ -95,10 +95,10 @@ class MarzSmsApp(App):
         self.android_activity = None
 
     def build(self):
-        Window.clearcolor = (0.96, 0.97, 0.99, 1)
-        scroll = ScrollView(do_scroll_x=False, bar_width=dp(4))
+        Window.clearcolor = (0.93, 0.95, 0.98, 1)
+        scroll = ScrollView(do_scroll_x=False, bar_width=dp(5), bar_color=(0.20, 0.39, 0.68, 0.75))
         root = BoxLayout(
-            orientation="vertical", padding=dp(14), spacing=dp(8),
+            orientation="vertical", padding=[dp(16), dp(18), dp(16), dp(18)], spacing=dp(11),
             size_hint_y=None,
         )
         root.bind(minimum_height=root.setter("height"))
@@ -106,8 +106,8 @@ class MarzSmsApp(App):
 
         heading = Label(
             text=rtl("مدیریت پیامک کارت مرزنشینی"), bold=True,
-            font_size=sp(21), color=(0.08, 0.16, 0.30, 1),
-            size_hint_y=None, height=dp(44), halign="center", valign="middle",
+            font_size=sp(22), color=(0.06, 0.18, 0.36, 1),
+            size_hint_y=None, height=dp(54), halign="center", valign="middle",
         )
         root.add_widget(heading)
 
@@ -121,8 +121,10 @@ class MarzSmsApp(App):
         root.add_widget(self._label("مبلغ حق ثبت (تومان)", 26, 12))
         self.amount_input = TextInput(
             hint_text=rtl("مثلاً ۱۵۰۰۰۰"), multiline=False, size_hint_y=None,
-            height=dp(46), halign="right", font_size=sp(16),
-            padding=[dp(10), dp(10), dp(10), dp(10)],
+            height=dp(50), halign="right", font_size=sp(16),
+            background_normal="", background_active="", background_color=(1, 1, 1, 1),
+            foreground_color=(0.08, 0.14, 0.24, 1), cursor_color=(0.12, 0.36, 0.72, 1),
+            padding=[dp(12), dp(12), dp(12), dp(12)],
         )
         root.add_widget(self.amount_input)
 
@@ -131,9 +133,11 @@ class MarzSmsApp(App):
             text=("متقاضی محترم {نام}،\n"
                   "جهت پرداخت حق ثبت کارت مرزنشینی، مبلغ {مبلغ} تومان را واریز فرمایید.\n"
                   "لطفاً پس از پرداخت، رسید را ارسال نمایید.\nبا تشکر"),
-            multiline=True, size_hint_y=None, height=dp(142),
+            multiline=True, size_hint_y=None, height=dp(150),
             halign="right", font_size=sp(15),
-            padding=[dp(10), dp(10), dp(10), dp(10)],
+            background_normal="", background_active="", background_color=(1, 1, 1, 1),
+            foreground_color=(0.08, 0.14, 0.24, 1), cursor_color=(0.12, 0.36, 0.72, 1),
+            padding=[dp(12), dp(12), dp(12), dp(12)],
         )
         self.editor_box = BoxLayout(orientation="vertical", size_hint_y=None, height=0)
         edit_button = self._button("ویرایش متن پیام", (0.30, 0.34, 0.48, 1))
@@ -198,8 +202,10 @@ class MarzSmsApp(App):
 
     def _button(self, text: str, color):
         return Button(
-            text=rtl(text), size_hint_y=None, height=dp(48), font_size=sp(14),
-            background_normal="", background_color=color, color=(1, 1, 1, 1),
+            text=rtl(text), size_hint_y=None, height=dp(52), font_size=sp(14),
+            bold=True, background_normal="", background_down="",
+            background_color=color, color=(1, 1, 1, 1),
+            padding=[dp(10), dp(8)],
         )
 
     def _popup(self, title: str, message: str):
@@ -350,7 +356,12 @@ class MarzSmsApp(App):
             Uri = autoclass("android.net.Uri")
             activity = cast("android.app.Activity", PythonActivity.mActivity)
             intent = Intent(Intent.ACTION_SENDTO)
-            intent.setData(Uri.parse("smsto:" + contact["phone"]))
+            # Some SMS apps ignore the sms_body extra when the URI has no body.
+            # Put the encoded body in the smsto URI as well, and keep the extra
+            # for apps that prefer the legacy Android convention.
+            encoded_body = Uri.encode(body)
+            sms_uri = Uri.parse("smsto:" + contact["phone"] + "?body=" + encoded_body)
+            intent.setData(sms_uri)
             intent.putExtra("sms_body", body)
             activity.startActivity(intent)
             self.pending_confirmation = True
