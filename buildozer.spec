@@ -5,7 +5,7 @@ package.domain = ir.marzbani
 source.dir = .
 source.include_exts = py,kv,txt,md,png,jpg,atlas,ttf
 source.exclude_dirs = tests,.github,__pycache__,.buildozer,bin
-version = 1.1.0
+version = 1.1.1
 requirements = python3,kivy,pyjnius,arabic-reshaper,python-bidi==0.4.2,six
 orientation = portrait
 fullscreen = 0
